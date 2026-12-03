@@ -1,9 +1,7 @@
-(
-  package = (
-    name = "nanyx.json"
-    version = "0.5.1"
-    repository = "nanyx-lang/json"
-    nanyx = "0.44"
-    sources = ["src/**/*.nyx"]
-  )
+package = (
+  name = "nanyx.json"
+  version = "0.5.2"
+  repository = "nanyx-lang/json"
+  nanyx = "0.70"
+  sources = ["src/**/*.nyx"]
 )
