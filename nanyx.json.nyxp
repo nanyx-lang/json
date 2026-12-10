@@ -1,9 +1,9 @@
 package = (
   name = "nanyx.json"
-  version = "0.5.2"
+  version = "0.6.0"
   repository = "nanyx-lang/json"
   description = "Reading and writing JSON"
   license = "MIT"
-  nanyx = "0.70"
+  nanyx = "0.81"
   sources = ["src/**/*.nyx"]
 )

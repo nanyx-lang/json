@@ -29,9 +29,9 @@ show(json.decode(type User, '{"name": "Bob", "age": 2, "shapes": [{"dot": null, 
 show(json.decode(type User, '{"name": "Bob", "age": 2, "nickname": 7, "shapes": []}'))
 show(json.decode(type (int, bool), "[1, true, 3]"))
 show(json.decode(type (int, bool), "[1, 2]"))
-show(json.decode(type list(U8), "[1, 300]"))
+show(json.decode(type list(UInt8), "[1, 300]"))
 show(json.decode(type list(int), "[1, 2"))
-show(json.decode(type map(string, string), '{"a": 1}'))
+show(json.decode(type Map(string, string), '{"a": 1}'))
 show(json.decode(type (int -> int), "1"))
 
 -- a nominal type of another module, or one Typed shows, and a function can't be written or read
