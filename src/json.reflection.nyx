@@ -126,10 +126,10 @@ def arrayToJson: list(a), Type(a) -> #some(Json) | #failed(list(PathStep), strin
 --| The values of `written`, each a part of a map read or written, or the first that failed, with
   its key in front of its path.
 def valuesOf
-  : map(string, (#some(b) | #failed(list(PathStep), string)))
-    -> #some(map(string, b)) | #failed(list(PathStep), string)
+  : Map(string, (#some(b) | #failed(list(PathStep), string)))
+    -> #some(Map(string, b)) | #failed(list(PathStep), string)
   = { written ->
-    def failures = map.filterMap(
+    def failures = Map.filterMap(
       written
       { name, w ->
         match w
@@ -138,10 +138,10 @@ def valuesOf
       }
     )
 
-    match map.values(failures)
+    match Map.values(failures)
       | [(path, message), ..._] -> #failed(path, message)
       | [] -> #some(
-        map.filterMap(
+        Map.filterMap(
           written
           { _, w ->
             match w
@@ -155,15 +155,15 @@ def valuesOf
 --| `m`, whose keys are of the type `key` and values of the type `item`, as a `Json` value: an
   object for string keys, and otherwise an array of `[key, value]` pairs.
 def mapToJson
-  : map(k, v), Type(k), Type(v) -> #some(Json) | #failed(list(PathStep), string)
+  : Map(k, v), Type(k), Type(v) -> #some(Json) | #failed(list(PathStep), string)
   = { m, key, item ->
     match key
-      | #string -> (match valuesOf(map.map(m, { x -> toJson(x, item) }))
-        | #some(members) -> #some(#object(map.toList(members)))
+      | #string -> (match valuesOf(Map.map(m, { x -> toJson(x, item) }))
+        | #some(members) -> #some(#object(Map.toList(members)))
         | #failed(path, message) -> #failed(path, message))
       | else -> match allOf(
         list.mapIndexed(
-          map.toList(m)
+          Map.toList(m)
           { i, pair ->
             match toJson(pair.0, key)
               | #some(k) -> stepped(#index(i), toJson(pair.1, item), { j -> #array([k, j]) })
@@ -195,17 +195,17 @@ def toJson: a, Type(a) -> #some(Json) | #failed(list(PathStep), string) = { valu
     | #bool -> #some(#bool(value))
     | #string -> #some(#string(value))
     | #unit -> #some(#null)
-    | #i8 -> #some(#number(I8.toFloat(value)))
-    | #i16 -> #some(#number(I16.toFloat(value)))
-    | #i32 -> #some(#number(I32.toFloat(value)))
-    | #u8 -> #some(#number(U8.toFloat(value)))
-    | #u16 -> #some(#number(U16.toFloat(value)))
-    | #u32 -> #some(#number(U32.toFloat(value)))
-    | #u64 -> #some(#number(U64.toFloat(value)))
-    | #f32 -> #some(#number(F32.toFloat(value)))
+    | #i8 -> #some(#number(Int8.toFloat(value)))
+    | #i16 -> #some(#number(Int16.toFloat(value)))
+    | #i32 -> #some(#number(Int32.toFloat(value)))
+    | #u8 -> #some(#number(UInt8.toFloat(value)))
+    | #u16 -> #some(#number(UInt16.toFloat(value)))
+    | #u32 -> #some(#number(UInt32.toFloat(value)))
+    | #u64 -> #some(#number(UInt64.toFloat(value)))
+    | #f32 -> #some(#number(Float32.toFloat(value)))
     | #list(elem) -> arrayToJson(value, elem)
     | #array(elem) -> arrayToJson(array.toList(value), elem)
-    | #set(elem) -> arrayToJson(set.toList(value), elem)
+    | #set(elem) -> arrayToJson(Set.toList(value), elem)
     | #map(key, item) -> mapToJson(value, key, item)
     | #record(r) ->
       if isTuple(list.map(r.fields, { f -> f.name }))
@@ -365,12 +365,12 @@ def arrayOf: Json, Type(a) -> #some(list(a)) | #failed(list(PathStep), string) =
 --| The object `v` read as a map, its values of the type `item`. Only a map whose `key` type is
   `string` can be read.
 def mapOf
-  : Json, Type(k), Type(v) -> #some(map(k, v)) | #failed(list(PathStep), string)
+  : Json, Type(k), Type(v) -> #some(Map(k, v)) | #failed(list(PathStep), string)
   = { v, key, item ->
     match key
       | #string -> (match v
         | #object(members) -> valuesOf(
-          map.map(map.fromList(members), { member -> fromJson(member, item) })
+          Map.map(Map.fromList(members), { member -> fromJson(member, item) })
         )
         | other -> mismatch("an object", other))
       | else -> #failed([], "A map can be read from JSON only with string keys")
@@ -407,15 +407,15 @@ def fromJson: Json, Type(a) -> #some(a) | #failed(list(PathStep), string) = { v,
     | #unit -> (match v
       | #null -> #some()
       | other -> mismatch("null", other))
-    | #i8 -> sizedOf(v, { n -> int.toI8(n) }, "-128 to 127")
-    | #i16 -> sizedOf(v, { n -> int.toI16(n) }, "-32768 to 32767")
-    | #i32 -> sizedOf(v, { n -> int.toI32(n) }, "-2147483648 to 2147483647")
-    | #u8 -> sizedOf(v, { n -> int.toU8(n) }, "0 to 255")
-    | #u16 -> sizedOf(v, { n -> int.toU16(n) }, "0 to 65535")
-    | #u32 -> sizedOf(v, { n -> int.toU32(n) }, "0 to 4294967295")
-    | #u64 -> sizedOf(v, { n -> int.toU64(n) }, "0 to 18446744073709551615")
+    | #i8 -> sizedOf(v, { n -> int.toInt8(n) }, "-128 to 127")
+    | #i16 -> sizedOf(v, { n -> int.toInt16(n) }, "-32768 to 32767")
+    | #i32 -> sizedOf(v, { n -> int.toInt32(n) }, "-2147483648 to 2147483647")
+    | #u8 -> sizedOf(v, { n -> int.toUInt8(n) }, "0 to 255")
+    | #u16 -> sizedOf(v, { n -> int.toUInt16(n) }, "0 to 65535")
+    | #u32 -> sizedOf(v, { n -> int.toUInt32(n) }, "0 to 4294967295")
+    | #u64 -> sizedOf(v, { n -> int.toUInt64(n) }, "0 to 18446744073709551615")
     | #f32 -> (match floatOf(v)
-      | #some(x) -> #some(float.toF32(x))
+      | #some(x) -> #some(float.toFloat32(x))
       | #failed(path, message) -> #failed(path, message))
     | #list(elem) -> arrayOf(v, elem)
     | #array(elem) -> (match arrayOf(v, elem)

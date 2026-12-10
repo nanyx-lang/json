@@ -5,7 +5,7 @@ import nanyx.json/json as json
 
 type Shape = #circle(float) | #rect(width: float, height: float) | #dot
 
-type Drawing = (title: string, shapes: list(Shape), layers: map(string, list(Shape)))
+type Drawing = (title: string, shapes: list(Shape), layers: Map(string, list(Shape)))
 
 def drawing = Drawing(
   title = "Plan"

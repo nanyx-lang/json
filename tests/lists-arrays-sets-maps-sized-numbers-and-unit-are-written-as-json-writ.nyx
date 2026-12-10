@@ -4,26 +4,26 @@
 import nanyx.json/json as json
 
 type Numbers = (
-  small: U8
-  signed: I16
-  big: U64
-  ratio: F32
+  small: UInt8
+  signed: Int16
+  big: UInt64
+  ratio: Float32
   nothing: ()
 )
 
 def numbers = Numbers(
-  small = U8.fromInt(200)
-  signed = I16.fromInt(-3)
-  big = U64.fromInt(7)
-  ratio = float.toF32(0.5)
+  small = UInt8.fromInt(200)
+  signed = Int16.fromInt(-3)
+  big = UInt64.fromInt(7)
+  ratio = float.toFloat32(0.5)
   nothing = ()
 )
 
 type Collections = (
   names: list(string)
   flags: array(bool)
-  scores: map(string, int)
-  byId: map(int, string)
+  scores: Map(string, int)
+  byId: Map(int, string)
 )
 
 def collections = Collections(
@@ -35,14 +35,14 @@ def collections = Collections(
 
 println(json.encode(numbers) \orCrash("written"))
 println(json.encode(collections) \orCrash("written"))
-println(json.encode(tags = set.fromList([3])) \orCrash("written"))
+println(json.encode(tags = Set.fromList([3])) \orCrash("written"))
 
 match json.decode(type Numbers, json.encode(numbers) \orCrash("written"))
   | #some(n) -> println(json.encode(n) \orCrash("written"))
   | failure -> println(json.describe(failure))
 
 match json.decode(
-  type (names: list(string), flags: array(bool), scores: map(string, int))
+  type (names: list(string), flags: array(bool), scores: Map(string, int))
   '{"names": [], "flags": [true], "scores": {"z": 26}, "byId": []}'
 )
   | #some(c) -> println(json.encode(c) \orCrash("written"))

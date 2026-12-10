@@ -115,10 +115,10 @@ def decodeMembers
   : Decoder(a),
     list((string, Json)),
     list((string, a))
-    -> #some(map(string, a)) | #failed(list(PathStep), string)
+    -> #some(Map(string, a)) | #failed(list(PathStep), string)
   = { decoder, members, acc ->
     match members
-      | [] -> #some(map.fromList(list.reverse(acc)))
+      | [] -> #some(Map.fromList(list.reverse(acc)))
       | [(name, member), ...rest] -> match runOn(decoder, member)
         | #some(x) -> decodeMembers(decoder, rest, [(name, x), ...acc])
         | #failed(path, message) -> #failed([#field(name), ...path], message)
@@ -126,7 +126,7 @@ def decodeMembers
 
 --| Reads an object as a map, each member's value by `decoder`, in the order the object has them:
   for an object whose members aren't known ahead, as `{"en": "Hello", "fr": "Bonjour"}`.
-export def dict: Decoder(a) -> Decoder(map(string, a)) = { decoder ->
+export def dict: Decoder(a) -> Decoder(Map(string, a)) = { decoder ->
   decoderOf(
     {
       | #object(members) -> decodeMembers(decoder, members, [])

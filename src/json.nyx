@@ -29,7 +29,7 @@
 
 import (
   nanyx/math as math
-  nanyx/text
+  nanyx/string
 )
 
 --| A JSON value: `null`, a boolean, a number, a string, an array of values, or an object, whose
@@ -62,12 +62,12 @@ type Parsed = #parsed(Json, int) | #failed(int, string)
 type ReadString = #read(string, int) | #failed(int, string)
 
 --| The text being read: the string, and its UTF-8 bytes, which are read one at a time.
-type Text = (string: string, bytes: Array(U8))
+type Text = (string: string, bytes: Array(UInt8))
 
 --| The byte of `text` at `i`, or -1 past its end.
 def byteAt: Text, int -> int = { text, i ->
   match array.at(text.bytes, i)
-    | #some(b) -> U8.toInt(b)
+    | #some(b) -> UInt8.toInt(b)
     | #notFound -> -1
 }
 
@@ -400,38 +400,38 @@ def afterMember: Text, int, list((string, Json)) -> Parsed = { text, i, members 
 --| `members`, as written, with a key written twice there once, where it is first written, holding
   the value written last.
 def lastWins: list((string, Json)) -> list((string, Json)) = { members ->
-  def last = map.fromList(members)
+  def last = Map.fromList(members)
 
-  if map.length(last) == list.length(members)
+  if Map.length(last) == list.length(members)
     then members
-    else keptOnce(members, last, set.empty, [])
+    else keptOnce(members, last, Set.empty, [])
 }
 
 --| The members of `members` whose keys aren't in `seen`, each with its value in `last`, after `acc`,
   the ones before, last first.
 def keptOnce
   : list((string, Json)),
-    map(string, Json),
-    set(string),
+    Map(string, Json),
+    Set(string),
     list((string, Json))
     -> list((string, Json))
   = { members, last, seen, acc ->
     match members
       | [] -> list.reverse(acc)
       | [(key, value), ...rest] ->
-        if set.contains(seen, key)
+        if Set.contains(seen, key)
           then keptOnce(rest, last, seen, acc)
           else keptOnce(
             rest
             last
-            set.insert(seen, key)
+            Set.insert(seen, key)
             [(key, memberOr(last, key, value)), ...acc]
           )
   }
 
 --| The value of `key` in `last`, or `value` if it has none.
-def memberOr: map(string, Json), string, Json -> Json = { last, key, value ->
-  match map.get(last, key)
+def memberOr: Map(string, Json), string, Json -> Json = { last, key, value ->
+  match Map.get(last, key)
     | #some(found) -> found
     | #notFound -> value
 }
