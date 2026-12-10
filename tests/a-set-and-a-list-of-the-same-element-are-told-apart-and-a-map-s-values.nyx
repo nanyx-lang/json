@@ -3,9 +3,9 @@
 
 import nanyx.json/json as json
 
-type Tagged = (ids: list(int), tags: set(int))
+type Tagged = (ids: list(int), tags: Set(int))
 
-println(json.encode(Tagged(ids = [1, 1, 2], tags = set.fromList([3]))) \orCrash("written"))
+println(json.encode(Tagged(ids = [1, 1, 2], tags = Set.fromList([3]))) \orCrash("written"))
 
 match json.decode(type Tagged, '{"ids": [1, 2], "tags": [3]}')
   | #some(_) -> println("read")
@@ -17,16 +17,16 @@ match json.decode(type list(int), '[1, 2]')
 
 type Shape = #circle(float) | #dot
 
-def scores: map(string, list(Shape)) = ["a" => [#circle(1.0)], "b" => [], "c" => [#dot]]
+def scores: Map(string, list(Shape)) = ["a" => [#circle(1.0)], "b" => [], "c" => [#dot]]
 
 def text = json.encode(scores) \orCrash("written")
 
 println(text)
 
-match json.decode(type map(string, list(Shape)), text)
+match json.decode(type Map(string, list(Shape)), text)
   | #some(m) -> println(m == scores)
   | failure -> println(json.describe(failure))
 
-match json.decode(type map(string, list(Shape)), '{"a": [], "b": [{"square": 1}]}')
+match json.decode(type Map(string, list(Shape)), '{"a": [], "b": [{"square": 1}]}')
   | #some(_) -> println("read")
   | failure -> println(json.describe(failure))

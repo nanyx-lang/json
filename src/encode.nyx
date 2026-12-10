@@ -53,8 +53,8 @@ export def list: Encoder(a) -> Encoder(list(a)) = { encoder ->
 }
 
 --| Writes a map as an object, each value by `encoder`, in the map's order.
-export def dict: Encoder(a) -> Encoder(map(string, a)) = { encoder ->
-  { m -> #object(map.toList(map.map(m, encoder))) }
+export def dict: Encoder(a) -> Encoder(Map(string, a)) = { encoder ->
+  { m -> #object(Map.toList(Map.map(m, encoder))) }
 }
 
 --| Writes `#none` as `null`, and `#some(x)` as `encoder` writes `x`.
